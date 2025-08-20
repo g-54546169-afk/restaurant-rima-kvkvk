@@ -414,10 +414,26 @@
                 justify-content: center !important;
             }
             
-            .customer-spot, .kitchen-word {
+            .customer-spot, .kitchen-word, .premium-button, .difficulty-card {
                 cursor: pointer !important;
-                -webkit-tap-highlight-color: rgba(0,0,0,0.1) !important;
+                -webkit-tap-highlight-color: rgba(59, 130, 246, 0.3) !important;
                 user-select: none !important;
+                touch-action: manipulation !important;
+            }
+            
+            /* Improve button responsiveness on mobile */
+            .premium-button {
+                min-height: 60px !important;
+                font-size: 1.2rem !important;
+                padding: 1rem 2rem !important;
+            }
+            
+            .difficulty-card {
+                min-height: 200px !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: center !important;
+                align-items: center !important;
             }
         }
         
@@ -584,12 +600,12 @@
                 <input type="text" id="playerName" class="w-full px-8 py-5 glass-card border-2 border-white/30 rounded-2xl focus:border-white/60 focus:outline-none text-xl text-white placeholder-white/70 font-semibold backdrop-blur-lg" placeholder="Masukkan nama chef anda">
             </div>
             
-            <button onclick="showDifficultySelection()" class="premium-button w-full text-white font-bold py-6 px-10 text-2xl relative overflow-hidden">
+            <button onclick="showDifficultySelection()" class="premium-button w-full text-white font-bold py-6 px-10 text-2xl relative overflow-hidden" style="touch-action: manipulation; -webkit-tap-highlight-color: rgba(59, 130, 246, 0.3); cursor: pointer;">
                 🚀 BUKA RESTORAN PREMIUM! 🚀
             </button>
             
             <div class="mt-6 flex justify-center">
-                <button id="musicToggle" onclick="toggleMusic()" class="premium-button px-6 py-3 text-lg font-bold text-white bg-white/20 backdrop-blur-sm border border-white/30 hover:bg-white/30">
+                <button id="musicToggle" onclick="toggleMusic()" class="premium-button px-6 py-3 text-lg font-bold text-white bg-white/20 backdrop-blur-sm border border-white/30 hover:bg-white/30" style="touch-action: manipulation; -webkit-tap-highlight-color: rgba(59, 130, 246, 0.3); cursor: pointer;">
                     🎵 Muzik: ON
                 </button>
             </div>
@@ -603,21 +619,21 @@
             <h2 class="game-title text-5xl md:text-6xl mb-12">PILIH TAHAP RESTORAN</h2>
             
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
-                <div class="difficulty-card difficulty-easy p-8 cursor-pointer" onclick="startGame('senang')">
+                <div class="difficulty-card difficulty-easy p-8 cursor-pointer" onclick="startGame('senang')" style="touch-action: manipulation; -webkit-tap-highlight-color: rgba(34, 197, 94, 0.3);">
                     <div class="text-6xl mb-4">🟢</div>
                     <div class="text-2xl font-black text-white mb-3">RESTORAN SANTAI</div>
                     <div class="text-lg text-white/90 mb-4">Pelanggan sabar & ramah</div>
                     <div class="text-sm text-white/80">⏱️ 15 saat • 💰 10 mata • 😊 Mudah</div>
                 </div>
                 
-                <div class="difficulty-card difficulty-medium p-8 cursor-pointer" onclick="startGame('sederhana')">
+                <div class="difficulty-card difficulty-medium p-8 cursor-pointer" onclick="startGame('sederhana')" style="touch-action: manipulation; -webkit-tap-highlight-color: rgba(255, 215, 0, 0.3);">
                     <div class="text-6xl mb-4">🟡</div>
                     <div class="text-2xl font-black text-white mb-3">RESTORAN SIBUK</div>
                     <div class="text-lg text-white/90 mb-4">Pelanggan biasa</div>
                     <div class="text-sm text-white/80">⏱️ 10 saat • 💰 15 mata • 😐 Sederhana</div>
                 </div>
                 
-                <div class="difficulty-card difficulty-hard p-8 cursor-pointer" onclick="startGame('susah')">
+                <div class="difficulty-card difficulty-hard p-8 cursor-pointer" onclick="startGame('susah')" style="touch-action: manipulation; -webkit-tap-highlight-color: rgba(239, 68, 68, 0.3);">
                     <div class="text-6xl mb-4">🔴</div>
                     <div class="text-2xl font-black text-white mb-3">RESTORAN PREMIUM</div>
                     <div class="text-lg text-white/90 mb-4">Pelanggan terburu-buru</div>
@@ -1632,11 +1648,93 @@
                     document.removeEventListener('touchstart', enableAudio);
                 }, { once: true });
                 
+                // Add mobile-specific touch event handlers for buttons
+                function addMobileTouchHandlers() {
+                    // Main start button
+                    const startButton = document.querySelector('button[onclick="showDifficultySelection()"]');
+                    if (startButton) {
+                        startButton.addEventListener('touchend', function(e) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            showDifficultySelection();
+                        });
+                    }
+                    
+                    // Music toggle button
+                    const musicButton = document.getElementById('musicToggle');
+                    if (musicButton) {
+                        musicButton.addEventListener('touchend', function(e) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            toggleMusic();
+                        });
+                    }
+                    
+                    // Difficulty selection cards
+                    document.querySelectorAll('.difficulty-card').forEach(card => {
+                        card.addEventListener('touchend', function(e) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            
+                            if (card.classList.contains('difficulty-easy')) {
+                                startGame('senang');
+                            } else if (card.classList.contains('difficulty-medium')) {
+                                startGame('sederhana');
+                            } else if (card.classList.contains('difficulty-hard')) {
+                                startGame('susah');
+                            }
+                        });
+                    });
+                    
+                    // Customer spots
+                    for (let i = 1; i <= 4; i++) {
+                        const customer = document.getElementById(`customer${i}`);
+                        if (customer) {
+                            customer.addEventListener('touchend', function(e) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                selectCustomer(i);
+                            });
+                        }
+                    }
+                    
+                    // Kitchen items
+                    for (let i = 1; i <= 4; i++) {
+                        const kitchenItem = document.getElementById(`kitchenItem${i}`);
+                        if (kitchenItem) {
+                            kitchenItem.addEventListener('touchend', function(e) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                serveFood(i);
+                            });
+                        }
+                    }
+                }
+                
+                // Apply touch handlers immediately and after DOM changes
+                addMobileTouchHandlers();
+                
+                // Re-apply handlers when screens change
+                const observer = new MutationObserver(function(mutations) {
+                    mutations.forEach(function(mutation) {
+                        if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+                            setTimeout(addMobileTouchHandlers, 100);
+                        }
+                    });
+                });
+                
+                observer.observe(document.body, {
+                    attributes: true,
+                    subtree: true,
+                    attributeFilter: ['class']
+                });
+                
                 // Prevent zoom on double tap for game elements
                 document.addEventListener('touchend', function(e) {
                     if (e.target.closest('.customer-spot') || 
                         e.target.closest('.kitchen-word') || 
-                        e.target.closest('.premium-button')) {
+                        e.target.closest('.premium-button') ||
+                        e.target.closest('.difficulty-card')) {
                         e.preventDefault();
                     }
                 });
@@ -1652,7 +1750,7 @@
                 
                 // Apply haptic feedback to interactive elements
                 setTimeout(() => {
-                    document.querySelectorAll('.customer-spot, .kitchen-word, .premium-button').forEach(addHapticFeedback);
+                    document.querySelectorAll('.customer-spot, .kitchen-word, .premium-button, .difficulty-card').forEach(addHapticFeedback);
                 }, 1000);
             }
             
@@ -1664,5 +1762,5 @@
 
         // No need for resize handling with CSS-only background
     </script>
-<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'971f157c62423c6e',t:'MTc1NTY2MzQ3OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'971f2157e1d03c63',t:'MTc1NTY2Mzk2My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
